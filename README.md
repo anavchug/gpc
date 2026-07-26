@@ -65,3 +65,28 @@ npm run build
 ```
 
 The build output is generated in `client/dist`.
+
+## Deploying To Vercel
+
+This project includes `vercel.json` and an `api/index.js` adapter for Vercel.
+
+Use these Vercel settings:
+
+- Build command: `npm run build`
+- Output directory: `client/dist`
+- Install command: `npm install && cd client && npm install`
+
+After the first deployment, set this environment variable in Vercel:
+
+```text
+CORS_ORIGIN=https://your-vercel-domain.vercel.app
+```
+
+Preview deployments and production deployments can each have their own `CORS_ORIGIN` value.
+
+Useful checks after deployment:
+
+```text
+https://your-vercel-domain.vercel.app
+https://your-vercel-domain.vercel.app/api/health
+```
