@@ -12,8 +12,20 @@ type Deal = {
   thumb: string
   storeID: string
   storeName?: string
+  storeUrl?: string
   dealRating: string
   releaseDate: number
+  savings?: string
+}
+
+type DealLink = {
+  dealID: string
+  title: string
+  storeName: string
+  storeUrl?: string
+  salePrice: string
+  retailPrice?: string
+  thumb?: string
   savings?: string
 }
 
@@ -35,6 +47,7 @@ type PriceDetails = {
   }
   deals: Array<{
     storeName: string
+    storeUrl?: string
     storeID: string
     price: string
     retailPrice: string
@@ -100,6 +113,7 @@ function App() {
   const [searchResults, setSearchResults] = useState<GameSummary[]>([])
   const [selectedGame, setSelectedGame] = useState<GameSummary | null>(null)
   const [priceDetails, setPriceDetails] = useState<PriceDetails | null>(null)
+  const [pendingDeal, setPendingDeal] = useState<DealLink | null>(null)
   const [browseDeals, setBrowseDeals] = useState<Deal[]>([])
   const [lowerPrice, setLowerPrice] = useState(1)
   const [upperPrice, setUpperPrice] = useState(35)
@@ -274,6 +288,10 @@ function App() {
     }
   }
 
+  const openDealPreview = (deal: DealLink) => {
+    setPendingDeal(deal)
+  }
+
   const changeLowerPrice = (value: number) => {
     setLowerPrice(Math.min(value, upperPrice))
   }
@@ -355,9 +373,29 @@ function App() {
               </div>
 
               <div className="hero-insight">
+                {featuredDeals[0]?.thumb ? <img src={featuredDeals[0].thumb} alt="" /> : null}
                 <span>Best live deal</span>
                 <strong>{featuredDeals[0] ? formatPrice(featuredDeals[0].salePrice, currency, rates) : 'Loading'}</strong>
                 <p>{featuredDeals[0]?.title ?? 'Fetching live prices'}</p>
+                {featuredDeals[0] ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openDealPreview({
+                        dealID: featuredDeals[0].dealID,
+                        title: featuredDeals[0].title,
+                        storeName: featuredDeals[0].storeName ?? `Store ${featuredDeals[0].storeID}`,
+                        storeUrl: featuredDeals[0].storeUrl,
+                        salePrice: featuredDeals[0].salePrice,
+                        retailPrice: featuredDeals[0].normalPrice,
+                        thumb: featuredDeals[0].thumb,
+                        savings: featuredDeals[0].savings,
+                      })
+                    }
+                  >
+                    View deal
+                  </button>
+                ) : null}
               </div>
             </section>
 
@@ -391,7 +429,7 @@ function App() {
                   Browse all
                 </button>
               </div>
-              <DealTable deals={featuredDeals} currency={currency} rates={rates} compact />
+              <DealTable deals={featuredDeals} currency={currency} rates={rates} onPreviewDeal={openDealPreview} compact />
             </section>
           </>
         ) : null}
@@ -450,7 +488,7 @@ function App() {
               </label>
             </div>
 
-            <DealTable deals={browseDeals} currency={currency} rates={rates} />
+            <DealTable deals={browseDeals} currency={currency} rates={rates} onPreviewDeal={openDealPreview} />
             <div className="load-row">
               <button disabled={isLoadingDeals || !hasMoreDeals} type="button" onClick={() => void loadBrowseDeals(browsePage)}>
                 {isLoadingDeals ? 'Loading deals' : hasMoreDeals ? 'Load more' : 'No more deals'}
@@ -484,9 +522,23 @@ function App() {
                     </p>
                   ) : null}
                   {bestComparedDeal ? (
-                    <a href={getDealUrl(bestComparedDeal.dealID)} target="_blank" rel="noreferrer">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openDealPreview({
+                          dealID: bestComparedDeal.dealID,
+                          title: priceDetails.title,
+                          storeName: bestComparedDeal.storeName,
+                          storeUrl: bestComparedDeal.storeUrl,
+                          salePrice: bestComparedDeal.price,
+                          retailPrice: bestComparedDeal.retailPrice,
+                          thumb: priceDetails.thumb,
+                          savings: bestComparedDeal.savings,
+                        })
+                      }
+                    >
                       Open best deal
-                    </a>
+                    </button>
                   ) : null}
                 </aside>
 
@@ -509,9 +561,24 @@ function App() {
                           <td>{formatPrice(deal.retailPrice, currency, rates)}</td>
                           <td>{deal.savings ? `${Math.round(Number(deal.savings))}%` : 'N/A'}</td>
                           <td>
-                            <a href={getDealUrl(deal.dealID)} target="_blank" rel="noreferrer">
+                            <button
+                              className="link-button"
+                              type="button"
+                              onClick={() =>
+                                openDealPreview({
+                                  dealID: deal.dealID,
+                                  title: priceDetails.title,
+                                  storeName: deal.storeName,
+                                  storeUrl: deal.storeUrl,
+                                  salePrice: deal.price,
+                                  retailPrice: deal.retailPrice,
+                                  thumb: priceDetails.thumb,
+                                  savings: deal.savings,
+                                })
+                              }
+                            >
                               View deal
-                            </a>
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -548,6 +615,56 @@ function App() {
           </section>
         ) : null}
       </main>
+
+      {pendingDeal ? (
+        <div className="deal-modal-backdrop" role="presentation" onClick={() => setPendingDeal(null)}>
+          <section className="deal-modal" role="dialog" aria-modal="true" aria-labelledby="deal-modal-title" onClick={(event) => event.stopPropagation()}>
+            {pendingDeal.thumb ? <img src={pendingDeal.thumb} alt="" /> : null}
+            <div>
+              <p className="eyebrow">Deal preview</p>
+              <h2 id="deal-modal-title">{pendingDeal.title}</h2>
+              <dl>
+                <div>
+                  <dt>Store</dt>
+                  <dd>{pendingDeal.storeName}</dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd>{formatPrice(pendingDeal.salePrice, currency, rates)}</dd>
+                </div>
+                {pendingDeal.retailPrice ? (
+                  <div>
+                    <dt>Retail</dt>
+                    <dd>{formatPrice(pendingDeal.retailPrice, currency, rates)}</dd>
+                  </div>
+                ) : null}
+                {pendingDeal.savings ? (
+                  <div>
+                    <dt>Savings</dt>
+                    <dd>{Math.round(Number(pendingDeal.savings))}%</dd>
+                  </div>
+                ) : null}
+              </dl>
+              <p className="modal-note">
+                If the exact deal redirect is temporarily unavailable, use the store link as a fallback and search for the game there.
+              </p>
+              <div className="modal-actions">
+                <button className="secondary-action" type="button" onClick={() => setPendingDeal(null)}>
+                  Cancel
+                </button>
+                {pendingDeal.storeUrl ? (
+                  <a className="store-fallback-link" href={pendingDeal.storeUrl} target="_blank" rel="noreferrer">
+                    Visit store
+                  </a>
+                ) : null}
+                <a href={getDealUrl(pendingDeal.dealID)} target="_blank" rel="noreferrer" onClick={() => setPendingDeal(null)}>
+                  Open exact deal
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -556,11 +673,13 @@ function DealTable({
   deals,
   currency,
   rates,
+  onPreviewDeal,
   compact = false,
 }: {
   deals: Deal[]
   currency: Currency
   rates: Partial<Record<Currency, number>>
+  onPreviewDeal: (deal: DealLink) => void
   compact?: boolean
 }) {
   if (!deals.length) {
@@ -601,9 +720,24 @@ function DealTable({
               {!compact ? <td>{deal.dealRating}</td> : null}
               {!compact ? <td>{releaseLabel(deal.releaseDate)}</td> : null}
               <td>
-                <a href={getDealUrl(deal.dealID)} target="_blank" rel="noreferrer">
+                <button
+                  className="link-button"
+                  type="button"
+                  onClick={() =>
+                    onPreviewDeal({
+                      dealID: deal.dealID,
+                      title: deal.title,
+                      storeName: deal.storeName ?? `Store ${deal.storeID}`,
+                      storeUrl: deal.storeUrl,
+                      salePrice: deal.salePrice,
+                      retailPrice: deal.normalPrice,
+                      thumb: deal.thumb,
+                      savings: deal.savings,
+                    })
+                  }
+                >
                   View deal
-                </a>
+                </button>
               </td>
             </tr>
           ))}

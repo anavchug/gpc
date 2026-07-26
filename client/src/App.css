@@ -272,6 +272,15 @@ p {
   background: rgba(255, 255, 255, 0.8);
 }
 
+.hero-insight img {
+  width: 100%;
+  height: 150px;
+  margin-bottom: auto;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #e8eef3;
+}
+
 .hero-insight span,
 .comparison-summary span {
   color: #637084;
@@ -291,6 +300,22 @@ p {
   margin: 0.65rem 0 0;
   color: #263242;
   font-weight: 750;
+}
+
+.hero-insight button,
+.comparison-summary button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 0;
+  border-radius: 7px;
+  margin-top: 0.85rem;
+  padding: 0 0.9rem;
+  background: #183f3a;
+  color: #ffffff;
+  font-weight: 850;
+  cursor: pointer;
 }
 
 .section-block,
@@ -481,10 +506,18 @@ tbody tr:last-child td {
 }
 
 .table-card a,
-.comparison-summary a {
+.comparison-summary a,
+.link-button {
   color: #12624f;
   font-weight: 850;
   text-decoration: none;
+}
+
+.link-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .comparison-summary p {
@@ -528,7 +561,8 @@ tbody tr:last-child td {
   background: #e8eef3;
 }
 
-.comparison-summary a {
+.comparison-summary a,
+.deal-modal a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -536,6 +570,90 @@ tbody tr:last-child td {
   border-radius: 7px;
   background: #183f3a;
   color: #ffffff;
+}
+
+.deal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(16, 24, 36, 0.54);
+}
+
+.deal-modal {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 1rem;
+  width: min(720px, 100%);
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #ffffff;
+  box-shadow: 0 24px 80px rgba(16, 24, 36, 0.28);
+}
+
+.deal-modal > img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #e8eef3;
+}
+
+.deal-modal h2 {
+  margin-bottom: 0.8rem;
+  color: #111827;
+}
+
+.deal-modal dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.deal-modal dl div {
+  border: 1px solid #e1e8ee;
+  border-radius: 7px;
+  padding: 0.65rem;
+  background: #f8fafb;
+}
+
+.deal-modal dt {
+  color: #637084;
+  font-size: 0.75rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.deal-modal dd {
+  margin: 0.2rem 0 0;
+  color: #18212f;
+  font-weight: 850;
+}
+
+.modal-note {
+  margin: 0.9rem 0;
+  color: #445266;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  justify-content: flex-end;
+}
+
+.modal-actions .secondary-action {
+  background: #ffffff;
+}
+
+.modal-actions .store-fallback-link {
+  border: 1px solid #bfd0dd;
+  background: #ffffff;
+  color: #183f3a;
 }
 
 .empty-state {
@@ -596,7 +714,8 @@ tbody tr:last-child td {
   .home-hero,
   .comparison-layout,
   .about-page,
-  .filter-strip {
+  .filter-strip,
+  .deal-modal {
     grid-template-columns: 1fr;
   }
 

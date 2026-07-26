@@ -48,7 +48,10 @@ async function fetchJson(url) {
 
   if (!response.ok) {
     const errorBody = await response.text();
-    throw new Error(`CheapShark request failed with status ${response.status}: ${errorBody}`);
+    const error = new Error(`CheapShark request failed with status ${response.status}: ${errorBody}`);
+    error.status = response.status;
+    error.retryAfter = response.headers.get('retry-after');
+    throw error;
   }
 
   return response.json();
@@ -85,7 +88,8 @@ router.get('/stores', async (req, res) => {
     res.json(stores);
   } catch (error) {
     console.error(error);
-    res.status(502).json({ error: 'Unable to load store data right now.' });
+    const status = error.status === 429 ? 429 : 502;
+    res.status(status).json({ error: 'Unable to load store data right now.', retryAfter: error.retryAfter });
   }
 });
 
@@ -139,13 +143,15 @@ router.get('/deals', async (req, res) => {
       return {
         ...deal,
         storeName: store?.storeName || 'Unknown store',
+        storeUrl: store?.storeUrl,
       };
     });
 
     res.json(enrichedDeals);
   } catch (error) {
     console.error(error);
-    res.status(502).json({ error: 'Unable to load deals right now.' });
+    const status = error.status === 429 ? 429 : 502;
+    res.status(status).json({ error: 'Unable to load deals right now.', retryAfter: error.retryAfter });
   }
 });
 
@@ -172,7 +178,8 @@ router.get('/search', async (req, res) => {
     res.json(filteredGames);
   } catch (error) {
     console.error(error);
-    res.status(502).json({ error: 'Unable to search games right now.' });
+    const status = error.status === 429 ? 429 : 502;
+    res.status(status).json({ error: 'Unable to search games right now.', retryAfter: error.retryAfter });
   }
 });
 
@@ -190,6 +197,7 @@ router.get('/prices', async (req, res) => {
       const store = storeData.find((item) => Number(item.storeID) === Number(deal.storeID));
       return {
         storeName: store?.storeName || 'Unknown store',
+        storeUrl: store?.storeUrl,
         storeID: deal.storeID,
         price: deal.price,
         retailPrice: deal.retailPrice,
@@ -207,7 +215,8 @@ router.get('/prices', async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(502).json({ error: 'Unable to load price data right now.' });
+    const status = error.status === 429 ? 429 : 502;
+    res.status(status).json({ error: 'Unable to load price data right now.', retryAfter: error.retryAfter });
   }
 });
 
