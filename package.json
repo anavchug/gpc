@@ -1,0 +1,26 @@
+{
+  "name": "galaxy-game-savers",
+  "version": "2.0.0",
+  "description": "Modern game deals platform powered by CheapShark and built with Node.js, React, and TypeScript.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js",
+    "build": "cd client && npm run build",
+    "test": "echo \"No tests configured\""
+  },
+  "keywords": [
+    "games",
+    "deals",
+    "cheapshark",
+    "react",
+    "typescript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "node-fetch": "^2.7.0"
+  }
+}
