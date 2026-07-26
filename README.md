@@ -72,8 +72,9 @@ This project includes `vercel.json` and an `api/index.js` adapter for Vercel.
 
 Use these Vercel settings:
 
-- Build command: `npm run build`
-- Output directory: `client/dist`
+- Framework preset: `Other`
+- Build command: leave blank and let `vercel.json` handle it
+- Output directory: leave blank and let `vercel.json` handle it
 - Install command: `npm install && cd client && npm install`
 
 After the first deployment, set this environment variable in Vercel:
