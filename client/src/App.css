@@ -561,8 +561,7 @@ tbody tr:last-child td {
   background: #e8eef3;
 }
 
-.comparison-summary a,
-.deal-modal a {
+.comparison-summary a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -640,20 +639,55 @@ tbody tr:last-child td {
 }
 
 .modal-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(132px, auto) minmax(160px, auto);
   gap: 0.65rem;
   justify-content: flex-end;
+  align-items: center;
 }
 
-.modal-actions .secondary-action {
+.modal-actions button,
+.modal-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 7px;
+  padding: 0 1rem;
+  font-weight: 850;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.modal-actions button:hover,
+.modal-actions a:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.modal-actions button {
+  border: 1px solid #bfd0dd;
   background: #ffffff;
+  color: #183f3a;
 }
 
 .modal-actions .store-fallback-link {
   border: 1px solid #bfd0dd;
   background: #ffffff;
   color: #183f3a;
+}
+
+.modal-actions a:not(.store-fallback-link) {
+  border: 1px solid #183f3a;
+  background: #183f3a;
+  color: #ffffff;
 }
 
 .empty-state {
@@ -760,6 +794,10 @@ tbody tr:last-child td {
 
   .about-page img {
     height: 240px;
+  }
+
+  .modal-actions {
+    grid-template-columns: 1fr;
   }
 }
 
