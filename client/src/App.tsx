@@ -80,7 +80,7 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 function getDealUrl(dealID: string) {
-  return `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(dealID)}`
+  return `https://www.cheapshark.com/redirect?dealID=${dealID}`
 }
 
 function formatPrice(value: string | number, currency: Currency, rates: Partial<Record<Currency, number>>) {
